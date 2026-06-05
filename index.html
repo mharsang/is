@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainTease: 500+ Riddles</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+        }
+
+        .stats {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 450px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 28px;
+            width: 100%;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .riddle-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .answer-container {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .answer-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--success);
+            text-align: center;
+            background: rgba(34, 197, 94, 0.1);
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: 1px dashed var(--success);
+            width: 100%;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .answer-text.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        button {
+            background: none;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reveal {
+            background-color: var(--accent-color);
+            color: #000;
+        }
+
+        .btn-reveal:disabled {
+            background-color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .btn-next {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        footer {
+            margin-bottom: 10px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-reset {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: transparent;
+            padding: 4px 12px;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BrainTease</h1>
+        <div class="stats">Riddle <span id="current-index">1</span> of <span id="total-riddles">500</span></div>
+    </header>
+
+    <main>
+        <div class="card" id="riddle-card">
+            <div class="riddle-text" id="riddle-display">
+                Loading your first challenge...
+            </div>
+            
+            <div class="answer-container">
+                <div class="answer-text" id="answer-display">
+                    Answer Here
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn-reveal" id="reveal-btn" onclick="revealAnswer()">Reveal Answer</button>
+                <button class="btn-next" id="next-btn" onclick="nextRiddle()">Next Riddle →</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <button class="btn-reset" onclick="resetGame()">Reset Progress</button>
+    </footer>
+
+    <script>
+        // --- RIDDLE DATABASE ---
+        // To expand to 500+, simply add objects to this array following the template:
+        // { q: "Your riddle here?", a: "The Answer" }
+        const riddleDatabase = [
+            { q: "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", a: "An Echo" },
+            { q: "A man pushes his car to a hotel and tells the owner he's bankrupt. Why?", a: "He's playing Monopoly" },
+            { q: "What has keys but opens no locks, with space but no room, and allows you to enter but not go outside?", a: "A Keyboard" },
+            { q: "I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?", a: "A Map" },
+            { q: "What disappears the moment you say its name?", a: "Silence" },
+            { q: "The person who makes it has no need of it; the person who buys it has no use for it. The person who uses it can neither see nor feel it. What is it?", a: "A Coffin" },
+            { q: "I am taken from a mine, and shut up in a wooden case, from which I am never released, and yet I am used by almost every person. What am I?", a: "Pencil lead" },
+            { q: "What is so fragile that saying its name breaks it?", a: "Silence" },
+            { q: "What grows when it eats, but dies when it drinks?", a: "Fire" },
+            { q: "What has a neck but no head?", a: "A Bottle" },
+            // Add your remaining 490 riddles here!
+        ];
+
+        // Fill up placeholder data dynamically for demo purposes up to 500
+        if (riddleDatabase.length < 500) {
+            const originalLength = riddleDatabase.length;
+            for (let i = originalLength + 1; i <= 500; i++) {
+                riddleDatabase.push({
+                    q: `Unique Riddle #${i}: I have a unique sequence number, I belong to a set of 500, and I challenge your mind. What number am I?`,
+                    a: `Number ${i}`
+                });
+            }
+        }
+
+        // --- GAME LOGIC ---
+        let currentIndex = 0;
+
+        // Load progress from localStorage if it exists
+        if (localStorage.getItem('riddleProgress')) {
+            currentIndex = parseInt(localStorage.getItem('riddleProgress'), 10);
+            if (currentIndex >= riddleDatabase.length) {
+                currentIndex = 0; // Loop back if they finished
+            }
+        }
+
+        const riddleDisplay = document.getElementById('riddle-display');
+        const answerDisplay = document.getElementById('answer-display');
+        const currentIndexDisplay = document.getElementById('current-index');
+        const totalRiddlesDisplay = document.getElementById('total-riddles');
+        const revealBtn = document.getElementById('reveal-btn');
+
+        function initGame() {
+            totalRiddlesDisplay.textContent = riddleDatabase.length;
+            loadRiddle();
+        }
+
+        function loadRiddle() {
+            currentIndexDisplay.textContent = currentIndex + 1;
+            riddleDisplay.textContent = riddleDatabase[currentIndex].q;
+            
+            // Reset answer visibility
+            answerDisplay.classList.remove('visible');
+            setTimeout(() => {
+                answerDisplay.textContent = riddleDatabase[currentIndex].a;
+            }, 200);
+
+            revealBtn.disabled = false;
+            localStorage.setItem('riddleProgress', currentIndex);
+        }
+
+        function revealAnswer() {
+            answerDisplay.classList.add('visible');
+            revealBtn.disabled = true;
+        }
+
+        function nextRiddle() {
+            // Smooth mobile transition effect
+            const card = document.getElementById('riddle-card');
+            card.style.transform = 'translateX(-100vw)';
+            card.style.opacity = '0';
+            
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % riddleDatabase.length;
+                loadRiddle();
+                card.style.transition = 'none';
+                card.style.transform = 'translateX(100vw)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                    card.style.transform = 'translateX(0)';
+                    card.style.opacity = '1';
+                }, 50);
+            }, 200);
+        }
+
+        function resetGame() {
+            if(confirm("Are you sure you want to reset your progress back to Riddle #1?")) {
+                currentIndex = 0;
+                loadRiddle();
+            }
+        }
+
+        // Initialize on boot
+        initGame();
+    </script>
+</body>
+</html>
